@@ -1,22 +1,20 @@
-#include <algorithm>
 #include <iostream>
-#include <bitset>
-#include <list>
-#include <stack>
 #include <string>
 #include <map>
-#include <vector>
+
 #include "operacao.h"
 #include "fila_de_prioridade.h"
-using namespace std;
 
 #define dbg(x) cerr<<#x<<" = "<<x<<"\n";
 #define PARENTESE_FAT 10
+
+using namespace std;
 
 bool is_expressao_fbf(string exp);
 
 int main(){
 
+    // Inicializacao dos identificadores (tipos) e prioridades de cada operacao 
     map<char, pair<short, short>> op_map;
     for(short i = 0; i < ops_possiveis.size(); i++) {
         op_map[ops_possiveis[i]] = {i, i - i%2};
@@ -31,15 +29,20 @@ int main(){
         cout << "> ";
         cin >> expressao;
 
+        // checa se a expressao eh valida (formula bem formulada)
         if(!is_expressao_fbf(expressao)) {
             cout << "Expressao invalida!\n" << endl;
             continue;
         }
 
-        int parentese_prioridade_fat = 1;
-        int* n1; int* n2 = new int;
+        int* n1 = new int; 
+        int* n2 = new int;
         int num = 0;
-        Operacao* op_ant = new Operacao; op_ant->num2 = new int;
+
+        Operacao* op_ant = new Operacao; 
+        op_ant->num2 = new int;
+
+        int parentese_prioridade_fat = 1;
 
         for(int i = 0; i < expressao.size(); i++) {
             char token = expressao[i];
@@ -54,12 +57,14 @@ int main(){
                 continue;
             }
 
+            // se o caractere nao for uma operacao
             if(ops_possiveis.find(token) == string::npos) {
                 num = 10*num + token-48;
                 continue;
             }
 
-            // dbg(num)
+            // A referencia do num2 de uma operacao
+            // deve ser a mesma do num1 da operacao seguinte
 
             n1 = n2;
             n2 = new int;
@@ -80,16 +85,14 @@ int main(){
             Operacao op = operacoes.top();
             operacoes.pop();
 
-            dbg(op.tipo)
-            dbg(op.num1) dbg(op.num2)
-            dbg(*op.num1) dbg(*op.num2)
-
-            // Conecto
+            // Conecto 
+            // (a referencia do num1 da operacao atual ao do num2 da operacao anterior)
             if(ptr_num_map.count(op.num1)) 
                 op.num1 = ptr_num_map[op.num1];
             ptr_num_map[op.num2] = op.num1;
 
             // Calculo
+            // (o valor da operacao)
             switch(op.tipo) {
             case 0:
                 ans = *op.num1 - *op.num2;
@@ -105,14 +108,11 @@ int main(){
                 break;
             }
 
-            dbg(op.num1) dbg(op.num2)
-
             // Assimilo
+            // (o resultado da operacao nos seus dois nums dependentes)
             *op.num1 = *op.num2 = ans;
             op.num2 = op.num1;
 
-            dbg(ans)
-            dbg(op.num1) dbg(op.num2)
         }
 
         cout << "Resposta: " << ans << "\n" << endl;
@@ -135,18 +135,21 @@ bool is_expressao_fbf(string exp) {
         char token = exp[i];
 
         if(token == '(') {
+            // invalido: 2()
             if(is_num(exp[i-1]) || exp[i+1] == ')') return false;
 
             parenteses_cnt++;
         }
 
         if(token == ')') {
+            // invalido: ()2
             if(exp[i-1] == '(' || is_num(exp[i+1])) return false;
 
             parenteses_cnt--;
             if(parenteses_cnt < 0) return false;
         }
 
+        // se o caractere for uma operacao
         if(ops_possiveis.find(token) != string::npos) {
             bool ok =   0 < i && i < exp.size()-1 &&
                         (is_num(exp[i-1]) || exp[i-1] == ')') && 

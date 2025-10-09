@@ -13,6 +13,8 @@ void FilaDePrioridade::push(Operacao op) {
     Node* curr = new Node;
     curr->nxt = head;
 
+    // ordenacao na insercao
+    // (similar a um insertion sort)
     while(curr->nxt != NULL && node->op.prioridade <= curr->nxt->op.prioridade) 
         curr = curr->nxt;
 
@@ -24,6 +26,6 @@ void FilaDePrioridade::push(Operacao op) {
 
 void FilaDePrioridade::pop() {
     if(empty()) return;
-    
+
     head = head->nxt;
 }

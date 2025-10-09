@@ -14,6 +14,7 @@ struct Operacao {
 };
 const string ops_possiveis = "-+/*";
 
+// mapeia os tipos e prioridades de cada operacao possivel dentro de ops_possiveis
 extern map<char, pair<short, short>> op_map;
 
 #endif
