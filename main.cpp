@@ -2,6 +2,7 @@
 #include <iostream>
 #include <bitset>
 #include <list>
+#include <stack>
 #include <string>
 #include <map>
 #include <vector>
@@ -10,9 +11,7 @@
 using namespace std;
 
 #define dbg(x) cerr<<#x<<" = "<<x<<"\n";
-#define all(x) begin(x), end(x)
-
-map<int*, int*> ptr_num_map;
+#define PARENTESE_FAT 10
 
 int main(){
 
@@ -24,12 +23,14 @@ int main(){
     while(1) {
         string expressao;
         FilaDePrioridade operacoes;
-        list<Operacao> seq_operacoes;
-        
+        map<int*, int*> ptr_num_map;
+
         cout << "Calculadora PMDAS\n\n";
         cout << "> ";
         cin >> expressao;
 
+        stack<int> parenteses_cnt;
+        int parentese_prioridade_fat = 1;
         int* n1; int* n2 = new int;
         int num = 0;
         Operacao* op_ant = new Operacao; op_ant->num2 = new int;
@@ -37,6 +38,16 @@ int main(){
         for(int i = 0; i < expressao.size(); i++) {
             char token = expressao[i];
             
+            if(token == '(') {
+                parentese_prioridade_fat *= 10;
+                continue;
+            }
+
+            if(token == ')') {
+                parentese_prioridade_fat /= 10;
+                continue;
+            }
+
             if(ops_possiveis.find(token) == string::npos) {
                 num = 10*num + token-48;
                 continue;
@@ -47,9 +58,8 @@ int main(){
             n1 = n2;
             n2 = new int;
 
-            Operacao op{n1, n2, op_map[token].first, op_map[token].second};
+            Operacao op{n1, n2, op_map[token].first, op_map[token].second + parentese_prioridade_fat};
             operacoes.push(op);
-            seq_operacoes.push_back(op);
 
             *op.num1 = num;
             *op_ant->num2 = num;
@@ -60,10 +70,6 @@ int main(){
         *op_ant->num2 = num;
 
         int ans;
-        int** ptr_ant_num1 = new int*; 
-        int** ptr_ant_num2 = new int*;
-        *ptr_ant_num1 = NULL, *ptr_ant_num2 = NULL;
-
         while(!operacoes.empty()) {
             Operacao op = operacoes.top();
             operacoes.pop();

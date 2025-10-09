@@ -10,7 +10,7 @@ struct Operacao {
     int* num1;
     int* num2;
     short tipo;
-    short prioridade;
+    int prioridade;
 };
 const string ops_possiveis = "-+/*";
 
