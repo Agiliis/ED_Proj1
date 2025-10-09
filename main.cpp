@@ -3,7 +3,7 @@
 #include <bitset>
 #include <list>
 #include <string>
-#include <unordered_map>
+#include <map>
 #include <vector>
 #include "operacao.h"
 #include "fila_de_prioridade.h"
@@ -12,9 +12,11 @@ using namespace std;
 #define dbg(x) cerr<<#x<<" = "<<x<<"\n";
 #define all(x) begin(x), end(x)
 
+map<int*, int*> ptr_num_map;
+
 int main(){
 
-    unordered_map<char, pair<short, short>> op_map;
+    map<char, pair<short, short>> op_map;
     for(short i = 0; i < ops_possiveis.size(); i++) {
         op_map[ops_possiveis[i]] = {i, i - i%2};
     }
@@ -22,6 +24,7 @@ int main(){
     while(1) {
         string expressao;
         FilaDePrioridade operacoes;
+        list<Operacao> seq_operacoes;
         
         cout << "Calculadora PMDAS\n\n";
         cout << "> ";
@@ -46,6 +49,7 @@ int main(){
 
             Operacao op{n1, n2, op_map[token].first, op_map[token].second};
             operacoes.push(op);
+            seq_operacoes.push_back(op);
 
             *op.num1 = num;
             *op_ant->num2 = num;
@@ -65,9 +69,15 @@ int main(){
             operacoes.pop();
 
             dbg(op.tipo)
-            dbg(*op.num1) dbg(*op.num2)
             dbg(op.num1) dbg(op.num2)
+            dbg(*op.num1) dbg(*op.num2)
 
+            // Conecto
+            if(ptr_num_map.count(op.num1)) 
+                op.num1 = ptr_num_map[op.num1];
+            ptr_num_map[op.num2] = op.num1;
+
+            // Calculo
             switch(op.tipo) {
             case 0:
                 ans = *op.num1 - *op.num2;
@@ -83,18 +93,11 @@ int main(){
                 break;
             }
 
-            *op.num1 = *op.num2 = ans;
-            
-            dbg((*ptr_ant_num2 == op.num1))
+            dbg(op.num1) dbg(op.num2)
 
-            if(*ptr_ant_num2 == op.num1) {
-                *ptr_ant_num2 = op.num2;
-                op.num2 = *ptr_ant_num1;
-                *op.num2 = ans;
-            } else {
-                *ptr_ant_num1 = op.num1;
-                *ptr_ant_num2 = op.num2;
-            }
+            // Assimilo
+            *op.num1 = *op.num2 = ans;
+            op.num2 = op.num1;
 
             dbg(ans)
             dbg(op.num1) dbg(op.num2)
@@ -103,6 +106,7 @@ int main(){
         cout << "Resposta: " + to_string(ans) + "\n" << endl;
 
         operacoes.clear();
+        ptr_num_map.clear();
     }
 
     return 0;

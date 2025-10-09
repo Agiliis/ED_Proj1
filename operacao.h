@@ -2,7 +2,7 @@
 #define OPERACAO
 
 #include <string>
-#include <unordered_map>
+#include <map>
 #include <utility>
 using namespace std;
 
@@ -12,8 +12,8 @@ struct Operacao {
     short tipo;
     short prioridade;
 };
-
 const string ops_possiveis = "-+/*";
-extern unordered_map<char, pair<short, short>> op_map;
+
+extern map<char, pair<short, short>> op_map;
 
 #endif
