@@ -13,7 +13,7 @@ private:
     Node* head = NULL;
 
 public:
-    void push(Operacao &op);
+    void push(Operacao op);
     void pop();
 
     Operacao top() { return head->op; }

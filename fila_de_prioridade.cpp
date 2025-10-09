@@ -1,6 +1,6 @@
 #include "fila_de_prioridade.h"
 
-void FilaDePrioridade::push(Operacao &op) {
+void FilaDePrioridade::push(Operacao op) {
     Node* node = new Node;
     node->op = op;
     
@@ -25,10 +25,5 @@ void FilaDePrioridade::push(Operacao &op) {
 void FilaDePrioridade::pop() {
     if(empty()) return;
     
-    if(head->nxt == NULL) {
-        head = NULL;
-        return;
-    }
-
     head = head->nxt;
 }

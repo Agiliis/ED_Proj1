@@ -13,6 +13,8 @@ using namespace std;
 #define dbg(x) cerr<<#x<<" = "<<x<<"\n";
 #define PARENTESE_FAT 10
 
+bool is_expressao_fbf(string exp);
+
 int main(){
 
     map<char, pair<short, short>> op_map;
@@ -29,7 +31,11 @@ int main(){
         cout << "> ";
         cin >> expressao;
 
-        stack<int> parenteses_cnt;
+        if(!is_expressao_fbf(expressao)) {
+            cout << "Expressao invalida!\n" << endl;
+            continue;
+        }
+
         int parentese_prioridade_fat = 1;
         int* n1; int* n2 = new int;
         int num = 0;
@@ -39,12 +45,12 @@ int main(){
             char token = expressao[i];
             
             if(token == '(') {
-                parentese_prioridade_fat *= 10;
+                parentese_prioridade_fat *= PARENTESE_FAT;
                 continue;
             }
 
             if(token == ')') {
-                parentese_prioridade_fat /= 10;
+                parentese_prioridade_fat /= PARENTESE_FAT;
                 continue;
             }
 
@@ -109,11 +115,48 @@ int main(){
             dbg(op.num1) dbg(op.num2)
         }
 
-        cout << "Resposta: " + to_string(ans) + "\n" << endl;
+        cout << "Resposta: " << ans << "\n" << endl;
 
         operacoes.clear();
         ptr_num_map.clear();
     }
 
     return 0;
+}
+
+bool is_num(char c) { return 0 <= c-48 && c-48 <= 9; }
+
+bool is_expressao_fbf(string exp) {
+    bool is_fbf = true;
+    
+    int parenteses_cnt = 0;
+
+    for(int i = 0; i < exp.size(); i++) {
+        char token = exp[i];
+
+        if(token == '(') {
+            if(is_num(exp[i-1]) || exp[i+1] == ')') return false;
+
+            parenteses_cnt++;
+        }
+
+        if(token == ')') {
+            if(exp[i-1] == '(' || is_num(exp[i+1])) return false;
+
+            parenteses_cnt--;
+            if(parenteses_cnt < 0) return false;
+        }
+
+        if(ops_possiveis.find(token) != string::npos) {
+            bool ok =   0 < i && i < exp.size()-1 &&
+                        (is_num(exp[i-1]) || exp[i-1] == ')') && 
+                        (is_num(exp[i+1]) || exp[i+1] == '(');
+
+            if(!ok) return false;
+        }
+    }
+
+    if(parenteses_cnt > 0) return false;
+
+    return true;
 }
